@@ -1,6 +1,7 @@
 """PC Doctor — Python inference engine. Owner: Person 4.
 
 PLACEHOLDER — implement the custom reasoning algorithm per team plan §8.
+This file calls explanation_engine.explain() to fill the "explanation" field.
 
 Public interface:
     diagnose(answers: dict) -> list[dict]
