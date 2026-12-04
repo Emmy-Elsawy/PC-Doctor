@@ -52,7 +52,7 @@
 | Person 2 | `Prolog/inference_engine.pl`, `Prolog/tests/test_inference.pl` |
 | Person 3 | `Prolog/main.pl`, `Prolog/question_flow.pl`, `Prolog/tests/test_diagnostics.pl`, `Prolog/tests/test_user_flow.md`, `README.md`, `docs/*`, `deliverables/presentation/`, `deliverables/report/` |
 | Person 4 | `Python/knowledge_base.py`, `Python/inference_engine.py`, `Python/tests/test_inference.py` |
-| Person 5 | `Python/explanation_engine.py`, `Python/app.py`, `Python/ui/*`, `Python/tests/test_explanations.py`, `Python/tests/test_ui_integration.py`, `Python/requirements.txt`, `Python/README.md`, `deliverables/screenshots/` |
+| Person 5 | `Python/diagnosis_interpreter.py`, `Python/app.py`, `Python/ui/*`, `Python/tests/test_interpretation.py`, `Python/tests/test_ui_integration.py`, `Python/requirements.txt`, `Python/README.md`, `deliverables/screenshots/` |
 
 ## Conflict resolution
 
