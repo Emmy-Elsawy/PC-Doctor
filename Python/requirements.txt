@@ -1,0 +1,5 @@
+# PC Doctor — Python dependencies
+# Owner: Person 5
+# PLACEHOLDER: pin the exact Streamlit version tested with this implementation
+# before final delivery (see team plan §18). Do not commit unverified floats.
+streamlit
