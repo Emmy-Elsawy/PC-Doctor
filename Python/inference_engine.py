@@ -18,3 +18,8 @@ TODO (Person 4):
     - [ ] Collect matches, dedup causes retaining all rule IDs
     - [ ] Sort by cause_id, assemble result dicts, call explain()
 """
+
+
+def diagnose(answers: dict) -> list[dict]:
+    """Stub — returns no diagnoses until the engine is implemented."""
+    return []
