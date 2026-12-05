@@ -14,10 +14,18 @@ streamlit run app.py
 
 ## Modules
 
-- `knowledge_base.py` — frozen knowledge as structured data (Person 4)
-- `inference_engine.py` — `diagnose(answers)` custom engine (Person 4)
-- `explanation_engine.py` — `explain(diagnosis)` (Person 4)
-- `app.py`, `ui/` — Streamlit interface (Person 5)
-- `tests/` — engine tests (Person 4)
+Person 4 — knowledge representation & diagnostic inference:
+
+- `knowledge_base.py` — frozen knowledge as structured data (rules as data)
+- `inference_engine.py` — `diagnose(answers) -> list[dict]` custom engine
+- `tests/test_inference.py` — engine tests
+
+Person 5 — diagnostic interpretation, UI & integration:
+
+- `diagnosis_interpreter.py` — `explain(diagnosis)` and
+  `interpret(diagnoses, answers)` (justifications, relationship analysis,
+  evidence caveats — all grounded in matched rules/evidence)
+- `app.py`, `ui/` — Streamlit interface
+- `tests/test_interpretation.py`, `tests/test_ui_integration.py`
 
 PLACEHOLDER — expand during implementation.
