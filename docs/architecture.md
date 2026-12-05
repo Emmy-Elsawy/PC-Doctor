@@ -5,7 +5,7 @@ Approach A — Structured Rule Facts + Custom Inference Engine (both implementat
 ## Prolog (`Prolog/`)
 
 - `knowledge_base.pl` — facts only: symptoms, categories, causes, rules (as data,
-  e.g. `rule('R01', [yes('S01'), yes('S03'), no('S02')], 'C01').`), solutions,
+  e.g. `diagnostic_rule('R01', [yes('S01'), yes('S03'), no('S02')], 'C01').`), solutions,
   rule reasoning. No diagnostic logic.
 - `inference_engine.pl` — custom reasoning: `diagnose(Answers, Results)`.
 - `question_flow.pl` — category selection, symptom prompts, input validation.
