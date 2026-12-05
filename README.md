@@ -33,5 +33,5 @@ cd Python && pip install -r requirements.txt && streamlit run app.py
 ## Team workflow
 
 Five developers (Person 1–Person 5). All work happens on feature branches;
-pull requests target `develop`. Only Person 4 and Person 5 merge PRs into
-`develop` and merge `develop` into `main`. See `docs/contribution.md`.
+pull requests target `develop` and are reviewed before merging. See
+`docs/contribution.md`.
