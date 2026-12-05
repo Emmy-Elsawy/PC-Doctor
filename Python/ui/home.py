@@ -15,40 +15,40 @@ def render() -> bool:
 
     Returns ``True`` when the user clicks ``Start Diagnosis``.
     """
-    with card():
+    st.title("PC Doctor")
+    st.caption("Computer Troubleshooting Expert System")
+    hero_left, hero_right = st.columns([1.65, 1], gap="large", vertical_alignment="center")
+    with hero_left:
+        st.markdown('<span class="pcd-eyebrow">Rule-Based Diagnostic System</span>', unsafe_allow_html=True)
         st.markdown(
-            '<span class="pcd-eyebrow">Rule-Based Diagnostic System</span>',
+            '<div class="pcd-hero-headline">Understand What\'s Wrong With Your Computer.</div>'
+            '<p class="pcd-hero-copy">PC Doctor evaluates reported symptoms, explains possible causes, '
+            'and suggests practical next steps. Choose the areas that concern you, then review the '
+            'evidence behind every finding.</p>',
             unsafe_allow_html=True,
         )
-        st.title("PC Doctor")
-        st.caption("Computer Troubleshooting Expert System")
-
+        start_clicked = st.button(
+            "Start Diagnosis", type="primary", use_container_width=False, key="start_diagnosis"
+        )
         st.markdown(
-            '<div class="pcd-hero-headline">'
-            "Identify likely causes behind hardware, startup, power, "
-            "performance, and network symptoms with transparent rule reasoning."
-            "</div>"
-            '<p class="pcd-hero-copy">'
-            "Answer a structured set of symptom questions tailored to the "
-            "areas you select. PC Doctor evaluates expert-defined diagnostic "
-            "rules and produces a clear report showing possible causes, "
-            "supporting evidence, and practical next steps."
-            "</p>",
+            '<div class="pcd-hero-stats"><span><strong>Guided</strong> diagnostic workflow</span>'
+            '<span>Answers remain editable until review</span></div>',
             unsafe_allow_html=True,
         )
-
-        st.markdown("")
-        cta_col, _ = st.columns([1.4, 2.6])
-        with cta_col:
-            start_clicked = st.button(
-                "Start Diagnosis",
-                type="primary",
-                use_container_width=True,
-                key="start_diagnosis",
-            )
+    with hero_right:
+        st.markdown(
+            '<div class="pcd-hero-overview"><div class="pcd-overview-title">A transparent diagnostic process</div>'
+            '<div class="pcd-overview-grid">'
+            '<div class="pcd-overview-item"><div class="pcd-overview-value">5</div><div class="pcd-overview-label">Problem categories</div></div>'
+            '<div class="pcd-overview-item"><div class="pcd-overview-value">22</div><div class="pcd-overview-label">Symptom checks</div></div>'
+            '<div class="pcd-overview-item"><div class="pcd-overview-value">Rules</div><div class="pcd-overview-label">Explicit, traceable reasoning</div></div>'
+            '<div class="pcd-overview-item"><div class="pcd-overview-value">Evidence</div><div class="pcd-overview-label">Possible causes linked to your answers</div></div>'
+            '</div></div>',
+            unsafe_allow_html=True,
+        )
 
     st.markdown("")
-    st.markdown("### How Diagnostic Evaluation Works")
+    st.markdown("### A clear path from symptoms to next steps")
 
     col1, col2, col3 = st.columns(3)
 
