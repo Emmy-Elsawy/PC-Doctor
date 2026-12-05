@@ -404,21 +404,20 @@ def _detect_relationships(
             )
 
             if common_categories and first_rules and second_rules:
-                
                 category_text = ", ".join(
                     category.title()
                     for category in common_categories
                 )
 
-            relationships.append({
-                "type": "same_category",
-                "cause_ids": cause_ids,
-                "explanation": (
-                    f"{first_id} via {', '.join(first_rules)} and "
-                    f"{second_id} via {', '.join(second_rules)} "
-                    f"share the category: {category_text}."
-                )
-            })
+                relationships.append({
+                    "type": "same_category",
+                    "cause_ids": cause_ids,
+                    "explanation": (
+                        f"{first_id} via {', '.join(first_rules)} and "
+                        f"{second_id} via {', '.join(second_rules)} "
+                        f"share the category: {category_text}."
+                    )
+                })
 
             # 3. Alternative Rules
             for first_rule_id in first_rules:

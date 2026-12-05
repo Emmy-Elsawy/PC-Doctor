@@ -213,3 +213,117 @@ def test_interpret_handles_empty_results(test_knowledge):
     assert result["relationships"] == []
     assert isinstance(result["summary"], str)
     assert isinstance(result["evidence_caveats"], list)
+
+
+def test_interpret_handles_diagnoses_with_no_shared_category(
+    monkeypatch, test_knowledge
+):
+    monkeypatch.setattr(
+        kb,
+        "CAUSES",
+        {
+            **kb.CAUSES,
+            "C05": {
+                "name": "Battery degradation",
+                "category": "Power",
+            },
+        },
+        raising=False,
+    )
+    monkeypatch.setattr(
+        kb,
+        "SYMPTOMS",
+        {
+            **kb.SYMPTOMS,
+            "S05": {
+                "question": "Does the battery drain unusually quickly?",
+                "category": "Power",
+            },
+            "S06": {
+                "question": "Does the laptop turn off when unplugged?",
+                "category": "Power",
+            },
+        },
+        raising=False,
+    )
+    monkeypatch.setattr(
+        kb,
+        "RULES",
+        [
+            *kb.RULES,
+            {
+                "id": "R05",
+                "cause_id": "C05",
+                "conditions": [("yes", "S05"), ("yes", "S06")],
+                "reasoning": "Rapid battery drain plus unplug shutdown suggests battery degradation.",
+            },
+        ],
+        raising=False,
+    )
+
+    diagnoses = [
+        {
+            "cause_id": "C02",
+            "cause_name": "Cooling fan malfunction",
+            "matched_rule_ids": ["R02"],
+            "supporting_symptoms": ["S01", "S02", "S03"],
+        },
+        {
+            "cause_id": "C05",
+            "cause_name": "Battery degradation",
+            "matched_rule_ids": ["R05"],
+            "supporting_symptoms": ["S05", "S06"],
+        },
+    ]
+
+    answers = {
+        "S01": "yes",
+        "S02": "yes",
+        "S03": "yes",
+        "S05": "yes",
+        "S06": "yes",
+    }
+
+    result = interpret(diagnoses, answers)
+
+    assert len(result["per_cause"]) == 2
+    assert result["relationships"] == []
+
+
+def test_interpret_detects_all_three_relationship_types_accurately(
+    test_knowledge
+):
+    diagnoses = [
+        {
+            "cause_id": "C01",
+            "cause_name": "Dust-blocked ventilation",
+            "matched_rule_ids": ["R01"],
+            "supporting_symptoms": ["S01", "S03", "S02"],
+        },
+        {
+            "cause_id": "C02",
+            "cause_name": "Cooling fan malfunction",
+            "matched_rule_ids": ["R02"],
+            "supporting_symptoms": ["S01", "S02", "S03"],
+        },
+    ]
+
+    answers = {
+        "S01": "yes",
+        "S02": "no",
+        "S03": "yes",
+    }
+
+    result = interpret(diagnoses, answers)
+    by_type = {rel["type"]: rel for rel in result["relationships"]}
+
+    assert set(by_type) == {
+        "shared_evidence",
+        "same_category",
+        "alternative_rules",
+    }
+    assert "S01" in by_type["shared_evidence"]["explanation"]
+    assert "S03" in by_type["shared_evidence"]["explanation"]
+    assert "Overheating" in by_type["same_category"]["explanation"]
+    assert "R01" in by_type["alternative_rules"]["explanation"]
+    assert "R02" in by_type["alternative_rules"]["explanation"]
