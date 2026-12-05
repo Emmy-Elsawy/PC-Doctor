@@ -1,12 +1,14 @@
 
 :- use_module(library(readutil)).
 
-% Load project files
+% ========================================
+% LOAD PROJECT FILES
+% ========================================
+
 :- ['knowledge_base.pl'].
 :- ['inference_engine.pl'].
 :- ['question_flow.pl'].
 
-% Start the application
 :- initialization(main, main).
 
 
@@ -29,8 +31,7 @@ print_welcome :-
     format('             PC DOCTOR SYSTEM~n', []),
     format('       Prolog Expert System for PC~n', []),
     format('========================================~n', []),
-    format('Welcome! Let us help you diagnose your PC problems.~n', []),
-    nl.
+    format('Welcome! Let us help you diagnose your PC problems.~n', []).
 
 
 % ========================================
@@ -56,8 +57,6 @@ main_menu :-
 % ========================================
 
 handle_menu_choice("1") :-
-    nl,
-    format('Starting PC Diagnosis...~n', []),
     start_diagnosis,
     main_menu.
 
