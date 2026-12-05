@@ -1,9 +1,4 @@
 
-:- use_module(library(readutil)).
-:- use_module(library(lists)).
-% ========================================
-% START DIAGNOSIS
-% ========================================
 start_diagnosis :-
     choose_categories(SelectedCategories),
     (
