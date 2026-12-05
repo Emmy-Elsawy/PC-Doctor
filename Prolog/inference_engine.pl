@@ -170,7 +170,7 @@ merge_diagnosis_group(
         ),
         AllRuleIds
     ),
-    sort(AllRuleIds, RuleIds),
+    msort(AllRuleIds, RuleIds),
 
     findall(
         Symptom,
@@ -180,7 +180,7 @@ merge_diagnosis_group(
         ),
         AllSymptoms
     ),
-    sort(AllSymptoms, SupportingSymptoms),
+    msort(AllSymptoms, SupportingSymptoms),
 
     findall(
         Text,
