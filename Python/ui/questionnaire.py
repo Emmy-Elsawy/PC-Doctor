@@ -213,6 +213,8 @@ def _snapshot_all_answer_widgets() -> None:
 
 def _go_to_step(step: str, category_index: int | None = None) -> None:
     """Callback to transition questionnaire step cleanly in a single run."""
+    if st.session_state.get("_results_review_navigation"):
+        return
     _snapshot_all_answer_widgets()
     st.session_state[STEP_STATE_KEY] = step
     if category_index is not None:
@@ -268,21 +270,41 @@ def _compute_progress(symptom_ids: list[str]) -> dict[str, int]:
 
 
 def _on_toggle_select_all(all_categories: list[str]) -> None:
-    """Sync multiselect state when the 'Select all categories' box changes."""
+    """Sync all category cards when the select-all control changes."""
     checked = bool(st.session_state.get(SELECT_ALL_WIDGET_KEY, False))
     updated = list(all_categories) if checked else []
     st.session_state[CATEGORY_WIDGET_KEY] = updated
     st.session_state[CATEGORIES_STATE_KEY] = updated
+    for index, category in enumerate(all_categories):
+        st.session_state[f"category_card_{index}"] = checked
     st.session_state.pop("category_validation_error", None)
 
 
-def _on_multiselect_change(all_categories: list[str]) -> None:
-    """Sync persisted categories and 'Select all' toggle after multiselect."""
-    selected = list(st.session_state.get(CATEGORY_WIDGET_KEY) or [])
+def _on_category_card_change(all_categories: list[str]) -> None:
+    """Persist selected card widgets while preserving category order."""
+    selected = [
+        category for index, category in enumerate(all_categories)
+        if st.session_state.get(f"category_card_{index}", False)
+    ]
     st.session_state[CATEGORIES_STATE_KEY] = selected
+    st.session_state[CATEGORY_WIDGET_KEY] = selected
     st.session_state[SELECT_ALL_WIDGET_KEY] = (
         bool(all_categories) and set(selected) == set(all_categories)
     )
+    if selected:
+        st.session_state.pop("category_validation_error", None)
+
+
+def _on_multiselect_change(all_categories: list[str]) -> None:
+    """Keep legacy widget state synchronized for saved sessions and tests."""
+    selected = [
+        category for category in (st.session_state.get(CATEGORY_WIDGET_KEY) or [])
+        if category in all_categories
+    ]
+    st.session_state[CATEGORIES_STATE_KEY] = selected
+    st.session_state[SELECT_ALL_WIDGET_KEY] = bool(all_categories) and set(selected) == set(all_categories)
+    for index, category in enumerate(all_categories):
+        st.session_state[f"category_card_{index}"] = category in selected
     if selected:
         st.session_state.pop("category_validation_error", None)
 
@@ -298,7 +320,7 @@ def _render_step_banner(step_label: str, title: str, description: str) -> None:
 
 
 def _render_category_selection(all_categories: list[str]) -> str | None:
-    """Render Step 1 of the questionnaire: category multi-selection."""
+    """Render Step 1 with selectable category cards."""
     with card():
         _render_step_banner(
             "Step 1 of 3 · Category Selection",
@@ -318,6 +340,8 @@ def _render_category_selection(all_categories: list[str]) -> str | None:
             st.session_state[SELECT_ALL_WIDGET_KEY] = (
                 bool(all_categories) and set(stored) == set(all_categories)
             )
+        for index, category in enumerate(all_categories):
+            st.session_state.setdefault(f"category_card_{index}", category in stored)
 
         st.checkbox(
             "Select all categories",
@@ -326,18 +350,59 @@ def _render_category_selection(all_categories: list[str]) -> str | None:
             args=(all_categories,),
         )
 
-        selected = st.multiselect(
+        descriptions = {
+            "Overheating": ("🌡️", "Excess heat, loud fans, or thermal shutdowns."),
+            "Power": ("⚡", "Power delivery, battery, or unexpected shutdowns."),
+            "Startup": ("⏻", "Boot failures, restarts, or startup errors."),
+            "Performance": ("▤", "Slow response, freezes, or resource issues."),
+            "Network": ("⌁", "Wi-Fi, connectivity, or network stability."),
+        }
+        st.markdown('<div class="pcd-category-grid">', unsafe_allow_html=True)
+        for row_start in range(0, len(all_categories), 3):
+            row_count = min(3, len(all_categories) - row_start)
+            row = (
+                st.columns([0.5, 1, 1, 0.5], gap="medium")
+                if row_count == 2
+                else st.columns(3, gap="medium")
+            )
+            for index in range(row_start, min(row_start + 3, len(all_categories))):
+                category = all_categories[index]
+                icon, description = descriptions.get(category, ("◈", "Select this area for symptom checks."))
+                column_index = (
+                    index - row_start + 1 if row_count == 2 else index - row_start
+                )
+                with row[column_index]:
+                    with card():
+                        st.markdown(
+                            '<span class="pcd-category-marker" aria-hidden="true"></span>'
+                            f'<div class="pcd-category-title"><span class="pcd-category-icon">{icon}</span>{escape(category)}</div>'
+                            f'<div class="pcd-category-desc">{escape(description)}</div>'
+                            f'<span class="pcd-selection-state {"is-selected" if st.session_state.get(f"category_card_{index}", False) else ""}">'
+                            f'{"Selected for assessment" if st.session_state.get(f"category_card_{index}", False) else "Not selected"}</span>',
+                            unsafe_allow_html=True,
+                        )
+                        st.checkbox(
+                            "Include in diagnosis",
+                            key=f"category_card_{index}",
+                            on_change=_on_category_card_change,
+                            args=(all_categories,),
+                        )
+        st.markdown('</div>', unsafe_allow_html=True)
+        # Keep the existing multiselect session key as a hidden compatibility
+        # input so older saved sessions continue to hydrate correctly.
+        st.markdown('<span class="pcd-legacy-category-control"></span>', unsafe_allow_html=True)
+        st.multiselect(
             "Problem categories",
             options=all_categories,
             key=CATEGORY_WIDGET_KEY,
             on_change=_on_multiselect_change,
             args=(all_categories,),
-            help=(
-                "Select all categories that may apply. You can revise your "
-                "selection before submitting."
-            ),
+            label_visibility="collapsed",
         )
-        selected = [cat for cat in (selected or []) if cat in all_categories]
+        selected = [
+            category for index, category in enumerate(all_categories)
+            if st.session_state.get(f"category_card_{index}", False)
+        ]
         st.session_state[CATEGORIES_STATE_KEY] = list(selected)
 
         if selected:
@@ -499,6 +564,7 @@ def _render_category_questions(
 
         with card():
             st.markdown(
+                '<span class="pcd-question-card" aria-hidden="true"></span>'
                 '<div class="pcd-question-meta">'
                 f'<span>{meta_badge_html(f"Question {q_num} of {len(current_sids)}", tone="neutral")} '
                 f'{meta_badge_html(category_label, tone="neutral")}</span>'
@@ -658,6 +724,10 @@ def render() -> str | None:
         if st.button("Back to Home", key="back_no_kb"):
             return _BACK
         return None
+
+    # Ignore any stale questionnaire button events carried through the results
+    # page rerun, then resume normal navigation on the following interaction.
+    st.session_state.pop("_results_review_navigation", None)
 
     all_categories = get_categories()
     symptoms = get_symptoms()

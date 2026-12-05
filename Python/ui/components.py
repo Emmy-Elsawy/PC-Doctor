@@ -31,6 +31,12 @@ _STAGE_DESCRIPTIONS = {
 }
 
 
+def _set_theme_mode() -> None:
+    """Persist the selected appearance before Streamlit reruns the app."""
+    choice = st.session_state.get("theme_selector", "☀️ Light")
+    st.session_state["theme_mode"] = "dark" if str(choice).endswith("Dark") else "light"
+
+
 def answer_badge_html(state: str) -> str:
     """Return a restrained pill badge distinguishing Yes, No, and Unknown."""
     normalized = str(state or "unknown").strip().lower()
@@ -79,7 +85,7 @@ def render_brand_sidebar(current_page: str) -> None:
             '<div class="pcd-brand-mark">PCD</div>'
             '<div>'
             '<div class="pcd-brand-name">PC Doctor</div>'
-            '<div class="pcd-brand-sub">Diagnostic Expert System</div>'
+            '<div class="pcd-brand-sub">Computer diagnostics</div>'
             '</div>'
             '</div>',
             unsafe_allow_html=True,
@@ -108,6 +114,16 @@ def render_brand_sidebar(current_page: str) -> None:
                 f'</div>'
             )
         st.markdown("".join(nav_html), unsafe_allow_html=True)
+
+        st.markdown('<div class="pcd-nav-label">Appearance</div>', unsafe_allow_html=True)
+        st.session_state.setdefault("theme_mode", "light")
+        st.selectbox(
+            "Color theme",
+            options=["☀️ Light", "🌙 Dark"],
+            index=1 if st.session_state.get("theme_mode") == "dark" else 0,
+            key="theme_selector",
+            on_change=_set_theme_mode,
+        )
 
         selected_cats = st.session_state.get("questionnaire_categories") or []
         raw_answers = st.session_state.get("raw_answers") or {}
@@ -139,7 +155,7 @@ def render_brand_sidebar(current_page: str) -> None:
             '<div class="pcd-disclaimer">'
             "Rule-based expert system. Findings identify possible causes "
             "for inspection, not confirmed hardware failures."
-            "</div>",
+            '</div><div class="pcd-brand-sub" style="margin-top:.7rem">PC Doctor · Guided diagnostics</div>',
             unsafe_allow_html=True,
         )
 
@@ -151,27 +167,15 @@ def render_top_header(current_page: str) -> None:
     active_label = _WORKFLOW_STAGES[active_idx][1]
     subtitle = _STAGE_DESCRIPTIONS.get(current_page, "PC Doctor")
 
-    pills: list[str] = []
-    for idx, (_key, label) in enumerate(_WORKFLOW_STAGES):
-        if idx == active_idx:
-            cls = "pcd-stage-pill pcd-stage-pill-active"
-        elif idx < active_idx:
-            cls = "pcd-stage-pill pcd-stage-pill-done"
-        else:
-            cls = "pcd-stage-pill"
-        pills.append(f'<span class="{cls}">{idx + 1}. {escape(label)}</span>')
-
     st.markdown(
         '<div class="pcd-topbar">'
         '<div class="pcd-topbar-context">'
         f'<span class="pcd-topbar-title">PC Doctor · {escape(active_label)}</span>'
         f'<span class="pcd-topbar-sub">{escape(subtitle)}</span>'
         '</div>'
-        f'<div class="pcd-stage-pills">{"".join(pills)}</div>'
         '</div>',
         unsafe_allow_html=True,
     )
-
 
 def render_evidence_row(symptom_id: str, question: str, state: str) -> None:
     """Render one supporting symptom or review row with a distinct answer pill."""

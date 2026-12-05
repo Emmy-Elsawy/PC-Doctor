@@ -309,12 +309,10 @@ def _render_empty_state(interpretation: Mapping) -> None:
             "- Use **Start New Diagnosis** to begin a fresh assessment."
         )
 
-    _render_evidence_caveats(interpretation)
-
-
 def _go_to_review() -> None:
     st.session_state["questionnaire_step"] = "review"
     st.session_state["page"] = "questionnaire"
+    st.session_state["_results_review_navigation"] = True
 
 
 def _render_navigation() -> None:
@@ -340,9 +338,44 @@ def _render_navigation() -> None:
         )
 
 
+def _render_diagnostic_overview(
+    diagnoses: list[dict], answers: Mapping, interpretation: Mapping
+) -> None:
+    """Keep assessment metadata and rule references in a compact side panel."""
+    categories = st.session_state.get("questionnaire_categories") or []
+    definite = sum(1 for value in answers.values() if _normalize_answer(value) in {"yes", "no"})
+    unknown = max(len(_kb_table("SYMPTOMS")) - definite, 0)
+    rule_ids = sorted(
+        {
+            str(rule_id)
+            for diagnosis in diagnoses
+            for rule_id in (diagnosis.get("matched_rule_ids") or [])
+            if rule_id
+        }
+    )
+
+    with card():
+        st.markdown("#### Diagnostic Overview")
+        st.markdown("**Categories assessed**")
+        st.caption(", ".join(str(category) for category in categories) or "No category details recorded")
+        st.metric("Yes / No answers", definite)
+        st.metric("Unknown / unanswered", unknown)
+        st.markdown("**Matched rules**")
+        if rule_ids:
+            st.markdown(
+                " ".join(meta_badge_html(f"Rule {rule_id}", "neutral") for rule_id in rule_ids),
+                unsafe_allow_html=True,
+            )
+        else:
+            st.caption("No rules matched this answer set.")
+        caveat_count = len(interpretation.get("evidence_caveats") or [])
+        if caveat_count:
+            st.caption(f"{caveat_count} evidence note(s) need review.")
+
 def render() -> None:
     """Render the results view from session-state diagnosis output."""
     st.title("Diagnostic Results")
+    st.caption("Possible causes based on your reported symptoms and the rules that matched. Findings are not confirmed hardware failures.")
 
     raw_diagnoses = st.session_state.get("diagnoses")
     diagnoses = (
@@ -368,13 +401,18 @@ def render() -> None:
         _render_navigation()
         return
 
-    _render_summary(diagnoses, interpretation)
+    main_col, side_col = st.columns([1.8, 1], gap="large")
+    with main_col:
+        _render_summary(diagnoses, interpretation)
 
-    if diagnoses:
-        _render_diagnosis_cards(diagnoses, interpretation, answers)
-        _render_relationships(interpretation)
+        if diagnoses:
+            _render_diagnosis_cards(diagnoses, interpretation, answers)
+            _render_relationships(interpretation)
+        else:
+            _render_empty_state(interpretation)
+
+    with side_col:
+        _render_diagnostic_overview(diagnoses, answers, interpretation)
         _render_evidence_caveats(interpretation)
-    else:
-        _render_empty_state(interpretation)
 
     _render_navigation()
