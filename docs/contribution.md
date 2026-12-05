@@ -21,18 +21,16 @@
    `git add <files>` (never `git add .` blindly) `git commit -m "..."`
    `git push -u origin <feature-branch>`
 4. Open a pull request **targeting `develop`** describing changes and tests run.
-5. A reviewer (Person 4 or Person 5) reviews; on approval it is merged into `develop`.
+5. A reviewer reviews; on approval it is merged into `develop`.
 6. After integration testing, `develop` is merged into `main`.
 
-## Merge permissions (hard rule)
+## Merge rules
 
-- **Only Person 4 and Person 5** may merge pull requests into `develop`.
-- **Only Person 4 and Person 5** may merge `develop` into `main`.
-- Everyone else (Persons 1–3) must work through feature branches and PRs.
-- Person 4 and Person 5 should review each other's substantive PRs when possible
-  and avoid self-merging substantive changes when the other is available.
-- GitHub-side enforcement (branch protection / CODEOWNERS) is a manual setup task
-  for Person 4 and Person 5 — see "Manual setup tasks" below.
+- All changes reach `main` and `develop` through pull requests — never
+  push to them directly.
+- Pull requests are reviewed before merging; reviewers merge once the
+  work is complete, tested, and approved.
+- Never merge unfinished work just to pass a gate.
 
 ## Rules
 
@@ -52,7 +50,7 @@
 | Person 2 | `Prolog/inference_engine.pl`, `Prolog/tests/test_inference.pl` |
 | Person 3 | `Prolog/main.pl`, `Prolog/question_flow.pl`, `Prolog/tests/test_diagnostics.pl`, `Prolog/tests/test_user_flow.md`, `README.md`, `docs/*`, `deliverables/presentation/`, `deliverables/report/` |
 | Person 4 | `Python/knowledge_base.py`, `Python/inference_engine.py`, `Python/tests/test_inference.py` |
-| Person 5 | `Python/explanation_engine.py`, `Python/app.py`, `Python/ui/*`, `Python/tests/test_explanations.py`, `Python/tests/test_ui_integration.py`, `Python/requirements.txt`, `Python/README.md`, `deliverables/screenshots/` |
+| Person 5 | `Python/diagnosis_interpreter.py`, `Python/app.py`, `Python/ui/*`, `Python/tests/test_interpretation.py`, `Python/tests/test_ui_integration.py`, `Python/requirements.txt`, `Python/README.md`, `deliverables/screenshots/` |
 
 ## Conflict resolution
 
@@ -60,7 +58,7 @@
 - Contract/interface conflicts: stop and agree as a team before merging.
 - Never resolve a conflict by deleting the other side's work.
 
-## Manual setup tasks (Person 4 / Person 5)
+## Manual setup tasks
 
 - [ ] Add all five members as collaborators (requires their GitHub usernames —
       not yet known; collect them at kickoff).
