@@ -6,6 +6,7 @@
 % =========================================================
 
 :- use_module(library(pairs)).
+:- use_module(library(lists)).
 
 normalize_answers(Answers, Normalized) :-    ( is_list(Answers) ->
         normalize_answer_list(Answers, [], Normalized)
@@ -180,7 +181,7 @@ merge_diagnosis_group(
         ),
         AllSymptoms
     ),
-    msort(AllSymptoms, SupportingSymptoms),
+    list_to_set(AllSymptoms, SupportingSymptoms),
 
     findall(
         Text,
