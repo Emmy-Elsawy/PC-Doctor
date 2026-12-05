@@ -1,9 +1,6 @@
 
 :- use_module(library(readutil)).
 
-% ========================================
-% LOAD PROJECT FILES
-% ========================================
 
 :- ['knowledge_base.pl'].
 :- ['inference_engine.pl'].
