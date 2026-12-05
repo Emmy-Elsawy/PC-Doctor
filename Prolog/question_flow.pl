@@ -1,11 +1,9 @@
 
 :- use_module(library(readutil)).
 :- use_module(library(lists)).
-
 % ========================================
 % START DIAGNOSIS
 % ========================================
-
 start_diagnosis :-
     choose_categories(SelectedCategories),
     (
@@ -19,12 +17,9 @@ start_diagnosis :-
         diagnose(Answers, Results),
         display_results(Results)
     ).
-
-
 % ========================================
 % CATEGORY SELECTION
 % ========================================
-
 choose_categories(SelectedCategories) :-
     setof(
         Category,
@@ -46,7 +41,6 @@ choose_categories(SelectedCategories) :-
     ).
 
 display_categories([], _).
-
 display_categories([Category|Rest], Index) :-
     format('~d. ~w~n', [Index, Category]),
     NextIndex is Index + 1,
@@ -75,12 +69,9 @@ parse_category_index(Categories, Part, Category) :-
     integer(Index),
     Index > 0,
     nth1(Index, Categories, Category).
-
-
 % ========================================
 % COLLECT ANSWERS
 % ========================================
-
 collect_answers(Categories, Answers, FinalAnswers) :-
     (
         next_symptom(Categories, Answers, SymptomId)
@@ -97,8 +88,6 @@ collect_answers(Categories, Answers, FinalAnswers) :-
     ;
         FinalAnswers = Answers
     ).
-
-
 % ========================================
 % ADAPTIVE QUESTION SELECTION
 % ========================================
@@ -112,14 +101,12 @@ next_symptom(Categories, Answers, SymptomId) :-
     member(Condition, Conditions),
     Condition =.. [_, SymptomId],
     !.
-
-
+    
 rule_still_possible(Answers, Conditions) :-
     forall(
         member(Condition, Conditions),
         condition_not_ruled_out(Condition, Answers)
     ).
-
 
 condition_not_ruled_out(Condition, Answers) :-
     Condition =.. [ExpectedState, SymptomId],
@@ -130,7 +117,6 @@ condition_not_ruled_out(Condition, Answers) :-
     ;
         true
     ).
-
 
 % ========================================
 % ASK SYMPTOM QUESTIONS
@@ -143,12 +129,9 @@ ask_question(SymptomId, State) :-
     format('[~w] ~w~n', [SymptomId, Category]),
     format('~s~n', [Question]),
     read_user_answer(State).
-
-
 % ========================================
 % READ AND VALIDATE USER ANSWERS
 % ========================================
-
 read_user_answer(State) :-
     format('Answer (yes / no / unknown): ', []),
     flush_output,
@@ -165,8 +148,6 @@ read_user_answer(State) :-
         format('Invalid input. Please enter yes, no, or unknown.~n', []),
         read_user_answer(State)
     ).
-
-
 normalize_answer_input(Input, State) :-
     string(Input),
     normalize_space(string(CleanInput), Input),
@@ -187,8 +168,6 @@ normalize_answer_input(Input, State) :-
     ->
         State = unknown
     ).
-
-
 % ========================================
 % DISPLAY DIAGNOSIS RESULTS
 % ========================================
