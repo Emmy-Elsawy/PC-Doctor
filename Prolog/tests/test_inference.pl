@@ -182,15 +182,15 @@ test(pt_b3_first_duplicate_answer_wins) :-
 
 % Test-only deduplication fixture. The production Knowledge Base remains unchanged.
 test(deduplicate_two_rules_for_one_cause,
-     [setup((assertz(diagnostic_rule('RT1', [yes('S22')], 'C08')),
-             assertz(diagnostic_rule('RT2', [yes('S17')], 'C08')),
-             assertz(rule_reason('RT1', "Test fixture rule one.")),
-             assertz(rule_reason('RT2', "Test fixture rule two.")))),
-      cleanup((retractall(diagnostic_rule('RT1', _, _)),
-               retractall(diagnostic_rule('RT2', _, _)),
-               retractall(rule_reason('RT1', _)),
-               retractall(rule_reason('RT2', _))))]) :-
-    diagnose([answer('S22',yes), answer('S17',yes)], Results),
+     [setup((assertz(user:diagnostic_rule('RT1', [yes('S22')], 'C08')),
+             assertz(user:diagnostic_rule('RT2', [yes('S06')], 'C08')),
+             assertz(user:rule_reason('RT1', "Test fixture rule one.")),
+             assertz(user:rule_reason('RT2', "Test fixture rule two.")))),
+      cleanup((retractall(user:diagnostic_rule('RT1', _, _)),
+               retractall(user:diagnostic_rule('RT2', _, _)),
+               retractall(user:rule_reason('RT1', _)),
+               retractall(user:rule_reason('RT2', _))))]) :-
+    diagnose([answer('S22',yes), answer('S06',yes)], Results),
     assertion(Results = [result('C08', _, ['RT1','RT2'], _, _, _)]).
 
 :- end_tests(pc_doctor_inference).
