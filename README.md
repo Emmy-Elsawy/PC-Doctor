@@ -29,6 +29,7 @@ cd Python && pip install -r requirements.txt && streamlit run app.py
 - `docs/test_cases.md` — shared test suite
 - `docs/architecture.md` — system architecture
 - `docs/contribution.md` — git workflow and contribution rules
+- `docs/gate_0_completion.md` — Gate 0 specification freeze record (completed 2026-12-05)
 
 ## Team workflow
 
