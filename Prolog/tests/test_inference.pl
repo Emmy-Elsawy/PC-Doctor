@@ -32,11 +32,63 @@ result_rule_pairs(Results, Pairs) :-
             member(result(CauseId, _, RuleIds, _, _, _), Results),
             Pairs).
 
-% Check both the diagnosis IDs and the rule IDs that produced them.
+% Normalize atom/string result fields for contract comparisons.
+text_string(Text, String) :-
+    format(string(String), '~s', [Text]).
+
+% Expected supporting symptoms follow rule-condition order without duplicates.
+expected_supporting_symptoms(RuleIds, Symptoms) :-
+    findall(
+        SymptomId,
+        (
+            member(RuleId, RuleIds),
+            diagnostic_rule(RuleId, Conditions, _),
+            member(Condition, Conditions),
+            Condition =.. [_, SymptomId]
+        ),
+        AllSymptoms
+    ),
+    list_to_set(AllSymptoms, Symptoms).
+
+expected_explanation(RuleIds, Explanation) :-
+    findall(
+        Text,
+        (
+            member(RuleId, RuleIds),
+            rule_reason(RuleId, Text)
+        ),
+        Texts
+    ),
+    atomic_list_concat(Texts, ' ', Explanation).
+
+verify_expected_result(Results, CauseId-RuleIds) :-
+    memberchk(
+        result(CauseId, CauseName, ActualRuleIds, SupportingSymptoms,
+               Explanation, Solution),
+        Results
+    ),
+    assertion(ActualRuleIds == RuleIds),
+    expected_supporting_symptoms(RuleIds, ExpectedSymptoms),
+    assertion(SupportingSymptoms == ExpectedSymptoms),
+    cause(CauseId, _, ExpectedCauseName, _, _),
+    text_string(CauseName, ActualCauseName),
+    text_string(ExpectedCauseName, ExpectedCauseNameText),
+    assertion(ActualCauseName == ExpectedCauseNameText),
+    solution(CauseId, ExpectedSolution),
+    text_string(Solution, ActualSolution),
+    text_string(ExpectedSolution, ExpectedSolutionText),
+    assertion(ActualSolution == ExpectedSolutionText),
+    expected_explanation(RuleIds, ExpectedExplanation),
+    text_string(Explanation, ActualExplanation),
+    text_string(ExpectedExplanation, ExpectedExplanationText),
+    assertion(ActualExplanation == ExpectedExplanationText).
+
+% Check cause/rule ordering plus every contract field on each result.
 expect_diagnosis(Answers, ExpectedPairs) :-
     diagnose(Answers, Results),
     result_rule_pairs(Results, ActualPairs),
-    assertion(ActualPairs == ExpectedPairs).
+    assertion(ActualPairs == ExpectedPairs),
+    maplist(verify_expected_result(Results), ExpectedPairs).
 
 :- begin_tests(pc_doctor_inference).
 
@@ -191,6 +243,6 @@ test(deduplicate_two_rules_for_one_cause,
                retractall(user:rule_reason('RT1', _)),
                retractall(user:rule_reason('RT2', _))))]) :-
     diagnose([answer('S22',yes), answer('S06',yes)], Results),
-    assertion(Results = [result('C08', _, ['RT1','RT2'], _, _, _)]).
+    verify_expected_result(Results, 'C08'-['RT1','RT2']).
 
 :- end_tests(pc_doctor_inference).
