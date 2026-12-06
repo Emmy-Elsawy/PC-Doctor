@@ -110,6 +110,37 @@ def test_result_sorted_by_cause_id():
     assert cause_ids == sorted(cause_ids)
 
 
+def test_non_dict_input_returns_empty():
+    # Parity with Prolog diagnose/2: non-list input -> no diagnoses
+    assert inference_engine.diagnose(None) == []
+    assert inference_engine.diagnose([]) == []
+    assert inference_engine.diagnose("S01=yes") == []
+
+
+def test_answer_states_are_case_sensitive_per_contract():
+    # Contract states are exact lowercase tokens; "YES" is invalid -> unknown
+    assert inference_engine.diagnose({"S08": "YES"}) == []
+    assert inference_engine.diagnose({"S08": " yes "}) == []
+
+
+def test_knowledge_base_conformance():
+    # Frozen spec shape: 22 symptoms, 20 causes, 20 rules, 20 solutions
+    assert len(kb.SYMPTOMS) == 22
+    assert len(kb.CAUSES) == 20
+    assert len(kb.RULES) == 20
+    assert len(kb.SOLUTIONS) == 20
+    # every rule points at a real cause and real symptom IDs with valid states
+    assert len({r["id"] for r in kb.RULES}) == len(kb.RULES)  # unique rule IDs
+    for rule in kb.RULES:
+        assert rule["cause_id"] in kb.CAUSES
+        for state, symptom_id in rule["conditions"]:
+            assert state in ("yes", "no")
+            assert symptom_id in kb.SYMPTOMS
+    # every cause has a solution
+    for cause_id in kb.CAUSES:
+        assert cause_id in kb.SOLUTIONS
+
+
 def test_dedup_fixture_two_rules_one_cause():
     """Two synthetic rules concluding the same cause -> one diagnosis
     retaining both rule IDs. Fixture lives only in this test file."""
@@ -135,5 +166,8 @@ if __name__ == "__main__":
     test_invalid_symptom_id_ignored()
     test_invalid_state_normalized_to_unknown()
     test_result_sorted_by_cause_id()
+    test_non_dict_input_returns_empty()
+    test_answer_states_are_case_sensitive_per_contract()
+    test_knowledge_base_conformance()
     test_dedup_fixture_two_rules_one_cause()
     print("All inference tests passed.")
