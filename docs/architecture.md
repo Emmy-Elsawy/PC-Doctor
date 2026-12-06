@@ -8,7 +8,8 @@ Approach A — Structured Rule Facts + Custom Inference Engine (both implementat
   e.g. `diagnostic_rule('R01', [yes('S01'), yes('S03'), no('S02')], 'C01').`), solutions,
   rule reasoning. No diagnostic logic.
 - `inference_engine.pl` — custom reasoning: `diagnose(Answers, Results)`.
-- `question_flow.pl` — category selection, symptom prompts, input validation.
+- `question_flow.pl` — adaptive symptom questioning (asks only symptoms still
+  relevant to possible rules), yes/no/unknown prompts, input validation.
 - `main.pl` — terminal entry point; consults the other files before
   `initialization(main, main)`.
 
