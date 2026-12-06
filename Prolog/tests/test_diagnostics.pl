@@ -1,23 +1,8 @@
 :- use_module(library(plunit)).
+:- use_module('test_utils.pl').
 
-resolve_diag_file(RelFile, AbsPath) :-
-    prolog_load_context(directory, CurrentDir),
-    directory_file_path(ParentDir, _, CurrentDir),
-    directory_file_path(ParentDir, RelFile, ParentPath),
-    (   exists_file(ParentPath)
-    ->  AbsPath = ParentPath
-    ;   directory_file_path(CurrentDir, RelFile, CurrentPath),
-        AbsPath = CurrentPath
-    ).
-
-:- resolve_diag_file('knowledge_base.pl', KBPath), consult(KBPath).
-:- resolve_diag_file('inference_engine.pl', IEPath), consult(IEPath).
-
-valid_diag_text(Text) :-
-    (   atom(Text)
-    ;   string(Text)
-    ),
-    !.
+:- consult_project_file('knowledge_base.pl').
+:- consult_project_file('inference_engine.pl').
 
 condition_to_answer(Condition, answer(SymptomId, State)) :-
     Condition =.. [State, SymptomId].
@@ -29,14 +14,11 @@ test(all_diagnostic_rules) :-
         diagnostic_rule(RuleId, Conditions, CauseId),
         (
             maplist(condition_to_answer, Conditions, Answers),
-
             diagnose(Answers, Results),
-
             member(
                 result(CauseId, _, RuleIds, _, _, _),
                 Results
             ),
-
             memberchk(RuleId, RuleIds)
         )
     ).
@@ -50,18 +32,16 @@ test(diagnosis_result_structure) :-
         ],
         Results
     ),
-
     member(
         result('C01', CauseName, RuleIds,
                SupportingSymptoms, Explanation, Solution),
         Results
     ),
-
-    valid_diag_text(CauseName),
+    valid_text(CauseName),
     RuleIds == ['R01'],
     SupportingSymptoms == ['S01', 'S03', 'S02'],
-    valid_diag_text(Explanation),
-    valid_diag_text(Solution).
+    valid_text(Explanation),
+    valid_text(Solution).
 
 test(no_matching_diagnosis) :-
     findall(
@@ -69,9 +49,7 @@ test(no_matching_diagnosis) :-
         symptom(Id, _, _, _),
         Answers
     ),
-
     diagnose(Answers, Results),
-
     Results == [].
 
 test(unknown_answer) :-
@@ -83,7 +61,6 @@ test(unknown_answer) :-
         ],
         Results
     ),
-
     \+ member(
         result('C02', _, _, _, _, _),
         Results
@@ -99,7 +76,6 @@ test(invalid_symptom_id) :-
         ],
         Results
     ),
-
     member(
         result('C01', _, _, _, _, _),
         Results
