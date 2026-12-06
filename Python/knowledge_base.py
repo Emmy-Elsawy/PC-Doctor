@@ -1,7 +1,7 @@
 """PC Doctor — Python knowledge base. Owner: Person 4.
 
-PLACEHOLDER — encode the frozen spec from docs/knowledge_spec.md as structured
-data (dicts/lists). Rules are data, not logic. No diagnostic logic here.
+Frozen spec from docs/knowledge_spec.md encoded as structured data
+(dicts/lists). Rules are data, not logic. No diagnostic logic here.
 """
 SYMPTOMS = {
     "S01": {
@@ -14,12 +14,12 @@ SYMPTOMS = {
         "category": "Overheating",
         "question": "Is the cooling fan unusually loud?",
     },
-    "S03":{
+    "S03": {
         "symbol": "poor_airflow",
         "category": "Overheating",
         "question": "Do you notice weak airflow from the vents?",
     },
-    "S04":{
+    "S04": {
         "symbol": "unexpected_shutdown",
         "category": "Overheating",
         "question": "Does your computer shut down unexpectedly?",
